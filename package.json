@@ -2,7 +2,12 @@
   "name": "@portfolio/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "start": "nx serve main",
+    "build": "nx build main",
+    "test": "nx test main",
+    "e2e": "nx e2e main-e2e"
+  },
   "private": true,
   "dependencies": {
     "@angular/common": "~19.2.0",
