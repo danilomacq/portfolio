@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Solid triangle in the site background color (daisyUI base-100, light/dark). -->
+  <style>
+    path { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #1d232a; }
+    }
+  </style>
+  <path d="M16 3 30 28H2Z" />
+</svg>
