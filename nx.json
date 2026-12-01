@@ -67,7 +67,7 @@
       "inputs": [
         "default",
         "^production",
-        "{workspaceRoot}/jest.preset.js"
+        "{workspaceRoot}/jest.preset.cjs"
       ],
       "options": {
         "passWithNoTests": true

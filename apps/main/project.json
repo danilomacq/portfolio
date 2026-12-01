@@ -28,6 +28,7 @@
           }
         ],
         "styles": [
+          "apps/main/src/tailwind.css",
           "apps/main/src/styles.scss"
         ],
         "scripts": []
@@ -58,9 +59,6 @@
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
-      "options": {
-        "proxyConfig": "apps/main/proxy.config.json"
-      },
       "configurations": {
         "production": {
           "buildTarget": "main:build:production"
@@ -75,24 +73,12 @@
       "executor": "@angular-devkit/build-angular:extract-i18n"
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
       "options": {
-        "polyfills": [
-          "zone.js",
-          "zone.js/testing"
-        ],
-        "tsConfig": "apps/main/tsconfig.spec.json",
-        "inlineStyleLanguage": "scss",
-        "assets": [
-          {
-            "glob": "**/*",
-            "input": "apps/main/public"
-          }
-        ],
-        "styles": [
-          "apps/main/src/styles.scss"
-        ],
-        "scripts": []
+        "jestConfig": "apps/main/jest.config.ts"
       }
     },
     "lint": {
