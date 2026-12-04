@@ -10,29 +10,18 @@
         <li>
           <a
             [routerLink]="project.path"
-            class="relative flex aspect-[8/3] items-center justify-center overflow-hidden rounded-xl border-2 border-base-content transition-transform duration-150 hover:-translate-y-0.5 hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            [class]="project.bannerClass"
+            class="block aspect-[8/3] overflow-hidden rounded-xl border-3 border-white transition-transform duration-150 hover:-translate-y-0.5 hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            @if (project.paws) {
-              @for (position of pawPositions; track position) {
-                <svg
-                  aria-hidden="true"
-                  class="absolute size-7 text-pink-300 sm:size-8"
-                  [class]="position"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <ellipse cx="12" cy="16" rx="5" ry="4.2" />
-                  <ellipse cx="5.2" cy="10.2" rx="2.1" ry="2.6" />
-                  <ellipse cx="9.4" cy="6" rx="2.1" ry="2.7" />
-                  <ellipse cx="14.6" cy="6" rx="2.1" ry="2.7" />
-                  <ellipse cx="18.8" cy="10.2" rx="2.1" ry="2.6" />
-                </svg>
-              }
-            }
-            <span class="px-12 text-center text-3xl leading-tight" [class]="project.titleClass">
-              {{ project.name }}
-            </span>
+            <!-- banner image already contains the title text -->
+            <img
+              [src]="'banners/' + project.banner + '-800.webp'"
+              [srcset]="'banners/' + project.banner + '-800.webp 800w, banners/' + project.banner + '-1600.webp 1600w'"
+              sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+              [alt]="project.name"
+              width="800"
+              height="300"
+              class="size-full object-cover"
+            />
           </a>
         </li>
       }
@@ -64,7 +53,8 @@
               </svg>
             }
           }
-          {{ link.label }}
+          <!-- Hind's line box sits low (ascent 1055 / descent 546): nudge cap height onto icon center -->
+          <span class="-translate-y-[0.085em]">{{ link.label }}</span>
         </a>
       }
     </nav>
