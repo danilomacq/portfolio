@@ -23,7 +23,6 @@
   --font-sans: "Hind", ui-sans-serif, system-ui, sans-serif;
   /* Home title font: change here (and the Google Fonts link in index.html). */
   --font-title: "Kalnia", ui-sans-serif, system-ui, sans-serif;
-  --font-cute: "Baloo 2", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Tailwind v4 preflight dropped this v3 default; restore pointer on clickable elements. */

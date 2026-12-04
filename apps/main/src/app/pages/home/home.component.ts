@@ -4,12 +4,8 @@ import { RouterLink } from '@angular/router';
 interface Project {
   name: string;
   path: string;
-  /** Tailwind classes for the banner background. */
-  bannerClass: string;
-  /** Tailwind classes for the banner title. */
-  titleClass: string;
-  /** Show paw prints scattered around the banner. */
-  paws?: boolean;
+  /** Banner basename in public/banners: `<banner>-800.webp` and `<banner>-1600.webp`, 8:3, title baked in. */
+  banner: string;
 }
 
 interface SocialLink {
@@ -30,18 +26,8 @@ export class HomeComponent {
     {
       name: 'give me cute animals',
       path: '/give-me-cute-animals',
-      bannerClass: 'bg-gradient-to-br from-pink-100 via-amber-50 to-sky-100',
-      titleClass: 'font-cute font-bold text-pink-600',
-      paws: true,
+      banner: 'gmca-banner',
     },
-  ];
-
-  /** Paw print positions (Tailwind classes) for banners with `paws`. */
-  readonly pawPositions = [
-    'top-3 left-4 -rotate-12',
-    'top-3 right-5 rotate-12',
-    'bottom-3 left-8 rotate-6',
-    'bottom-4 right-4 -rotate-6',
   ];
 
   readonly socialLinks: SocialLink[] = [
