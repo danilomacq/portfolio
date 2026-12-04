@@ -1,7 +1,61 @@
 <section class="flex min-h-[calc(100dvh-7rem)] items-center justify-center">
   @if (animal?.url && !isLoading) {
-    <div role="button" tabindex="0" (click)="changeAnimal()" (keydown.enter)="changeAnimal()" class="w-72">
-      <img class="rounded-box mx-auto" [src]="animal?.url" alt="A random cute animal" />
+    <div
+      role="button"
+      tabindex="0"
+      (click)="click()"
+      (keydown.enter)="changeAnimal()"
+      (pointerdown)="press($event)"
+      (pointermove)="pet($event)"
+      (pointerup)="stopPetting()"
+      (pointerleave)="stopPetting()"
+      (pointercancel)="stopPetting()"
+      class="relative w-72 cursor-grab touch-none select-none active:cursor-grabbing"
+    >
+      <!-- touch-none: dragging on the pet pets it instead of scrolling the page -->
+      <!-- overlays are pointer-events-none so offsetX/Y in pet() stay relative to the img -->
+      <div class="rounded-box relative overflow-hidden">
+        <img class="block w-full" draggable="false" [src]="animal?.url" alt="A random cute animal" />
+
+        @if (hand(); as hand) {
+          <!-- petting (press + drag): a fur-noise displaced copy of the photo, shown only in a soft spot under the hand -->
+          <svg class="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+            <defs>
+              <filter id="pet-fur" x="-50%" y="-50%" width="200%" height="200%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="noise" />
+                <feOffset in="noise" [attr.dx]="fur().x" [attr.dy]="fur().y" result="stroked" />
+                <feDisplacementMap in="SourceGraphic" in2="stroked" scale="7" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <radialGradient id="pet-spot-fade">
+                <stop offset="0" stop-color="white" />
+                <stop offset="1" stop-color="black" />
+              </radialGradient>
+              <mask id="pet-spot">
+                <circle [attr.cx]="hand.x" [attr.cy]="hand.y" r="55" fill="url(#pet-spot-fade)" />
+              </mask>
+            </defs>
+            <image
+              [attr.href]="animal?.url"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              filter="url(#pet-fur)"
+              mask="url(#pet-spot)"
+            />
+          </svg>
+        }
+      </div>
+
+      @for (heart of hearts(); track heart.id) {
+        <span
+          class="heart pointer-events-none absolute text-2xl text-pink-500"
+          [style.left.px]="heart.x"
+          [style.top.px]="heart.y"
+          (animationend)="removeHeart(heart.id)"
+          aria-hidden="true"
+          >♥</span
+        >
+      }
     </div>
   } @else {
     <span class="loading loading-dots loading-md" aria-label="Loading"></span>
