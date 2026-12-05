@@ -1,0 +1,29 @@
+import { pairingFor } from './pulse.service';
+
+describe('pairingFor', () => {
+  const waiting = [
+    { id: 'c', since: 3 },
+    { id: 'a', since: 1 },
+    { id: 'd', since: 4 },
+    { id: 'b', since: 2 },
+    { id: 'e', since: 5 },
+  ];
+
+  it('pairs the queue in order, the earlier one inviting', () => {
+    expect(pairingFor('a', waiting)).toEqual({ partner: 'b', invite: true });
+    expect(pairingFor('b', waiting)).toEqual({ partner: 'a', invite: false });
+    expect(pairingFor('c', waiting)).toEqual({ partner: 'd', invite: true });
+    expect(pairingFor('d', waiting)).toEqual({ partner: 'c', invite: false });
+  });
+
+  it('leaves the odd one out waiting, and ignores visitors not in the lobby', () => {
+    expect(pairingFor('e', waiting)).toBeNull();
+    expect(pairingFor('z', waiting)).toBeNull();
+  });
+
+  it('breaks queue-position ties by id so every client agrees', () => {
+    const tie = [{ id: 'y', since: 1 }, { id: 'x', since: 1 }];
+    expect(pairingFor('x', tie)).toEqual({ partner: 'y', invite: true });
+    expect(pairingFor('y', tie)).toEqual({ partner: 'x', invite: false });
+  });
+});

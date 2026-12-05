@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PulseService } from './pulse.service';
 
 interface Project {
   name: string;
@@ -18,8 +19,11 @@ interface SocialLink {
   selector: 'app-home',
   imports: [RouterLink],
   templateUrl: './home.component.html',
+  providers: [PulseService],
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
+  readonly pulse = inject(PulseService);
+
   readonly contactEmail = 'danilomacq@gmail.com';
 
   readonly projects: Project[] = [
@@ -34,4 +38,8 @@ export class HomeComponent {
     { label: 'Twitter', href: 'https://twitter.com/danilomacq', icon: 'twitter' },
     { label: 'Instagram', href: 'https://instagram.com/danilomacq', icon: 'instagram' },
   ];
+
+  ngOnInit() {
+    this.pulse.start();
+  }
 }
