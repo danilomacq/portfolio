@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GardenComponent } from './garden.component';
 import { PulseService } from './pulse.service';
 
 interface Project {
@@ -17,7 +18,7 @@ interface SocialLink {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink],
+  imports: [RouterLink, GardenComponent],
   templateUrl: './home.component.html',
   providers: [PulseService],
 })
@@ -35,8 +36,8 @@ export class HomeComponent implements OnInit {
   ];
 
   readonly socialLinks: SocialLink[] = [
-    { label: 'Twitter', href: 'https://twitter.com/danilomacq', icon: 'twitter' },
     { label: 'Instagram', href: 'https://instagram.com/danilomacq', icon: 'instagram' },
+    { label: 'Twitter', href: 'https://twitter.com/danilomacq', icon: 'twitter' },
   ];
 
   ngOnInit() {
