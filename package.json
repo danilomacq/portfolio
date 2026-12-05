@@ -21,6 +21,7 @@
     "@angular/platform-browser-dynamic": "~19.2.0",
     "@angular/router": "~19.2.0",
     "@dimforge/rapier2d": "^0.15.0",
+    "@supabase/realtime-js": "^2.120.0",
     "@tailwindcss/postcss": "^4.1.2",
     "@types/angular": "^1.8.9",
     "bun-plugin-tailwind": "^0.0.15",
