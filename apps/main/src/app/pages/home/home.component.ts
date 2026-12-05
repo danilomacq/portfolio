@@ -36,8 +36,8 @@ export class HomeComponent implements OnInit {
   ];
 
   readonly socialLinks: SocialLink[] = [
-    { label: 'Twitter', href: 'https://twitter.com/danilomacq', icon: 'twitter' },
     { label: 'Instagram', href: 'https://instagram.com/danilomacq', icon: 'instagram' },
+    { label: 'Twitter', href: 'https://twitter.com/danilomacq', icon: 'twitter' },
   ];
 
   ngOnInit() {
