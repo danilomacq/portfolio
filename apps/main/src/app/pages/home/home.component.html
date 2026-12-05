@@ -1,4 +1,4 @@
-<div class="min-h-dvh bg-base-100 text-base-content">
+<div class="flex min-h-dvh flex-col bg-base-100 text-base-content">
   <header class="px-4 pt-10 pb-8 text-center">
     <h1 class="font-title text-4xl leading-tight sm:text-5xl">
       oDanilo<span [style.color]="pulse.blinking() ? '#22c55e' : null">.</span>dev
@@ -55,8 +55,8 @@
               </svg>
             }
           }
-          <!-- Hind's line box sits low (ascent 1055 / descent 546): nudge cap height onto icon center -->
-          <span class="-translate-y-[0.085em]">{{ link.label }}</span>
+          <!-- Hind's big descent (ascent 1055 / descent 546) puts glyphs high in the line box: nudge down onto icon center -->
+          <span class="translate-y-[0.12em]">{{ link.label }}</span>
         </a>
       }
     </nav>
@@ -66,4 +66,6 @@
       <a class="link link-hover" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
     </p>
   </footer>
+
+  <app-garden class="mt-auto" />
 </div>

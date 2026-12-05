@@ -1,4 +1,4 @@
-import { pairingFor } from './pulse.service';
+import { pairingFor, parseBurst, parsePuffs } from './pulse.service';
 
 describe('pairingFor', () => {
   const waiting = [
@@ -25,5 +25,21 @@ describe('pairingFor', () => {
     const tie = [{ id: 'y', since: 1 }, { id: 'x', since: 1 }];
     expect(pairingFor('x', tie)).toEqual({ partner: 'y', invite: true });
     expect(pairingFor('y', tie)).toEqual({ partner: 'x', invite: false });
+  });
+});
+
+describe('parseBurst', () => {
+  it('rejects non-arrays, caps grains and clamps offsets', () => {
+    expect(parseBurst('x')).toEqual([]);
+    expect(parseBurst(Array.from({ length: 20 }, () => ({ dx: 1, dy: 1 })))).toHaveLength(8);
+    expect(parseBurst([{ dx: 999, dy: 'a' }, null])).toEqual([{ dx: 60, dy: 0 }, { dx: 0, dy: 0 }]);
+  });
+});
+
+describe('parsePuffs', () => {
+  it('rejects non-arrays, caps count and clamps pushes', () => {
+    expect(parsePuffs({})).toEqual([]);
+    expect(parsePuffs(Array(20).fill(1))).toHaveLength(8);
+    expect(parsePuffs([99, -99, 'x', 5])).toEqual([20, -20, 0, 5]);
   });
 });
