@@ -1,4 +1,4 @@
-import { pairingFor, parseBurst, parsePuffs } from './pulse.service';
+import { pairingFor, parseBurst, parseGusts, parsePuffs } from './pulse.service';
 
 describe('pairingFor', () => {
   const waiting = [
@@ -41,5 +41,13 @@ describe('parsePuffs', () => {
     expect(parsePuffs({})).toEqual([]);
     expect(parsePuffs(Array(20).fill(1))).toHaveLength(8);
     expect(parsePuffs([99, -99, 'x', 5])).toEqual([20, -20, 0, 5]);
+  });
+});
+
+describe('parseGusts', () => {
+  it('rejects non-arrays, caps slices and clamps each', () => {
+    expect(parseGusts(5)).toEqual([]);
+    expect(parseGusts(Array(20).fill(1))).toHaveLength(8);
+    expect(parseGusts([999, -999, 'x', 12])).toEqual([500, -500, 0, 12]);
   });
 });

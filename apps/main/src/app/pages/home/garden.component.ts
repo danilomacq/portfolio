@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, NgZone, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FlowerComponent, PETAL_COLORS } from './flower.component';
-import { PollenBurst, PulseService } from './pulse.service';
+import { GUST_SLICE_MS, PollenBurst, PulseService } from './pulse.service';
 
 /** Matches the petal fall + stem retract in flower.component.scss. */
 const FLOWER_LEAVE_MS = 2100;
@@ -168,10 +168,15 @@ export class GardenComponent {
 
   constructor() {
     this.pulse.color = Math.floor(Math.random() * PETAL_COLORS.length);
-    this.pulse.partnerGusts.pipe(takeUntilDestroyed()).subscribe((px) => {
-      this.partner()?.push(px);
-      this.blow(px);
-    });
+    // replay the partner's movement at the pace it happened, slice by slice
+    this.pulse.partnerGusts.pipe(takeUntilDestroyed()).subscribe((slices) =>
+      slices.forEach((px, i) =>
+        setTimeout(() => {
+          this.partner()?.push(px);
+          this.blow(px);
+        }, i * GUST_SLICE_MS),
+      ),
+    );
     this.pulse.partnerPollen.pipe(takeUntilDestroyed()).subscribe(({ grains, puffs }) => {
       if (this.partnerFlower() !== 'in') return;
       // replay the partner's puffs at their holding rhythm, with their pushes

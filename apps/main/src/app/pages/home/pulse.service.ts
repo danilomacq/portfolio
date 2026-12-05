@@ -19,6 +19,10 @@ export type PollenBurst = { dx: number; dy: number }[];
 const MAX_BURST = 8;
 const MAX_BURST_OFFSET = 60;
 const MAX_PUFF_PX = 20;
+/** Gusts are sent every PULSE_GAP_MS as slices of GUST_SLICE_MS, so quick back-and-forth drags don't cancel out. */
+export const GUST_SLICE_MS = 50;
+const MAX_GUST_SLICES = 8;
+const MAX_GUST_PX = 500;
 
 /** One batch of the partner's pollen: grains released and each flower puff's push, in order. */
 export interface PollenEvent {
@@ -42,6 +46,12 @@ export function pairingFor(me: string, waiting: Waiter[]): { partner: string; in
   if (i < 0) return null;
   const partner = queue[i % 2 === 0 ? i + 1 : i - 1];
   return partner ? { partner: partner.id, invite: i % 2 === 0 } : null;
+}
+
+/** Validates a partner's gust slices: at most MAX_GUST_SLICES, each clamped. */
+export function parseGusts(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, MAX_GUST_SLICES).map((px) => Math.max(-MAX_GUST_PX, Math.min(MAX_GUST_PX, Number(px) || 0)));
 }
 
 /** Validates a partner's puff pushes: at most MAX_BURST, each clamped. */
@@ -74,7 +84,8 @@ export class PulseService implements OnDestroy {
   /** This visitor's flower color index, shared with the partner. */
   color = 0;
   /** Movement (px) the partner made on their page, to sway their flower here. */
-  readonly partnerGusts = new Subject<number>();
+  /** One slice per GUST_SLICE_MS, in order. */
+  readonly partnerGusts = new Subject<number[]>();
   /** Pollen the partner released from their flower. */
   readonly partnerPollen = new Subject<PollenEvent>();
 
@@ -90,7 +101,8 @@ export class PulseService implements OnDestroy {
   private blinkTimer?: ReturnType<typeof setTimeout>;
   private hiddenTimer?: ReturnType<typeof setTimeout>;
   private lastPulse = 0;
-  private gustPx = 0;
+  private gustSlices: number[] = [];
+  private gustStart = 0;
   private gustTimer?: ReturnType<typeof setTimeout>;
   private pollenQueue: PollenBurst = [];
   private puffQueue: number[] = [];
@@ -119,7 +131,7 @@ export class PulseService implements OnDestroy {
     this.stopInviting();
     clearTimeout(this.gustTimer);
     this.gustTimer = undefined;
-    this.gustPx = 0;
+    this.gustSlices = [];
     clearTimeout(this.pollenTimer);
     this.pollenTimer = undefined;
     this.pollenQueue = [];
@@ -197,7 +209,7 @@ export class PulseService implements OnDestroy {
       .on('broadcast', { event: 'pulse' }, () => this.blink())
       // payload comes from the other client: coerce, the flower clamps its own speed
       .on('broadcast', { event: 'pollen' }, ({ payload }) => this.partnerPollen.next({ grains: parseBurst(payload?.grains), puffs: parsePuffs(payload?.puffs) }))
-      .on('broadcast', { event: 'gust' }, ({ payload }) => this.partnerGusts.next(Number(payload?.px) || 0))
+      .on('broadcast', { event: 'gust' }, ({ payload }) => this.partnerGusts.next(parseGusts(payload?.slices)))
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') pair.track({ color: this.color });
       });
@@ -230,12 +242,17 @@ export class PulseService implements OnDestroy {
   /** Sums this visitor's movement and sends it at most every PULSE_GAP_MS. */
   sendGust(px: number) {
     if (!this.pair) return;
-    this.gustPx += px;
-    this.gustTimer ??= setTimeout(() => {
-      this.gustTimer = undefined;
-      this.pair?.send({ type: 'broadcast', event: 'gust', payload: { px: this.gustPx } });
-      this.gustPx = 0;
-    }, PULSE_GAP_MS);
+    if (!this.gustTimer) {
+      this.gustStart = Date.now();
+      this.gustTimer = setTimeout(() => {
+        this.gustTimer = undefined;
+        this.pair?.send({ type: 'broadcast', event: 'gust', payload: { slices: this.gustSlices } });
+        this.gustSlices = [];
+      }, PULSE_GAP_MS);
+    }
+    const slice = Math.min(MAX_GUST_SLICES - 1, Math.floor((Date.now() - this.gustStart) / GUST_SLICE_MS));
+    while (this.gustSlices.length <= slice) this.gustSlices.push(0);
+    this.gustSlices[slice] += px;
   }
 
   private blink() {
