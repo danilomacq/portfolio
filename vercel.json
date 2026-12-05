@@ -4,5 +4,6 @@
   "installCommand": "bun install --frozen-lockfile",
   "buildCommand": "bun run build",
   "outputDirectory": "dist/main/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "crons": [{ "path": "/api/keepalive", "schedule": "0 12 * * *" }],
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
